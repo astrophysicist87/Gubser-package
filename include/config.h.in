@@ -1,0 +1,3 @@
+// the configured options and settings for gubser
+#define gubser_VERSION_MAJOR @gubser_VERSION_MAJOR@
+#define gubser_VERSION_MINOR @gubser_VERSION_MINOR@
