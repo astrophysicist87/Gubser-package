@@ -1,6 +1,7 @@
 #pragma once
 #include <cmath>
 #include <numbers>
+#include <vector>
 
 #include <boost/math/special_functions/gamma.hpp>
 #include "boost/math/special_functions/hypergeometric_pFq.hpp"
@@ -143,7 +144,8 @@ class Gubser
     //   return result;
     // }
 
-    double find_root(double xmin, double xmax)
+    double find_root( double xmin, double xmax,
+                      std::function<double(double)> f )
     {
       // using namespace boost::math::tools;
       // double guess = x0;
@@ -165,27 +167,44 @@ class Gubser
       double from = xmin;
       double to = xmax;
       std::pair<double, double> result
-        = bisect( [this]( double tau )
-                  { return T(tau, 0.0) - 0.130; },
-                  from, to,
+        = bisect( f, from, to,
                   []( double min, double max )
                   { return std::abs(min - max) <= 0.000001; } );
       double root = (result.first + result.second) / 2;
       return root;
     }
 
-    void find_roots()
-    {
-      const double dx = 0.1;
-      // for (double x0 = dx; x0 <= 20 + dx; x0 += dx)
-      //   std::cout << x0 << " " << find_root(500.0, x0, dx, 20 + dx) << "\n";
-      std::cout << "Roots:\n";
-      for (double x0 = 0.001; x0 <= 10 + dx; x0 += dx)
-        if ((T(x0, 0.0) - 0.130)*(T(x0+dx, 0.0) - 0.130) <= 0.0)
-          std::cout << "\t" << x0 << " " << find_root(x0, x0 + dx) << "\n";
-        // else
-        //   std::cout << "\tNo roots between " << x0 << " and " << x0+dx << "\n";
-    }
+    // void find_roots()
+    // {
+    //   const double dx = 0.1;
+    //   // for (double x0 = dx; x0 <= 20 + dx; x0 += dx)
+    //   //   std::cout << x0 << " " << find_root(500.0, x0, dx, 20 + dx) << "\n";
+    //   std::cout << "Roots:\n";
+    //   for (double x0 = 0.001; x0 <= 10 + dx; x0 += dx)
+    //     if ((T(x0, 0.0) - 0.130)*(T(x0+dx, 0.0) - 0.130) <= 0.0)
+    //       std::cout << "\t" << x0 << " " << find_root(x0, x0 + dx) << "\n";
+    //     // else
+    //     //   std::cout << "\tNo roots between " << x0 << " and " << x0+dx << "\n";
+    // }
 
+    std::vector<std::vector<double>> find_constant_T_contour(double Tin)
+    {
+      std::vector<std::vector<double>> result;
+      const double tau_max = 20.0, r_max = 20.0;
+      const double dtau = 0.1, dr = 0.1;
+      for (double r = 0.0; r <= r_max + dr; r += dr)
+      for (double tau = 0.001; tau <= tau_max + dtau; tau += dtau)
+        if ((T(tau, r) - Tin)*(T(tau+dtau, r) - Tin) <= 0.0)
+        {
+          // std::cout << "Trying (r,tau) = " << r << " " << tau << ": "
+          //           << T(tau, r) << "  " << T(tau+dtau, r) << "\n";
+          result.push_back( { r,
+                              find_root( tau, tau + dtau,
+                                         [this, r, Tin]( double tau )
+                                         { return T(tau, r) - Tin; } ) }
+                          );
+        }
+      return result;
+    }
 
 };
