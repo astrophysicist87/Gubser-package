@@ -20,7 +20,7 @@ int main()
   Gubser g(q, T0, H0);
   
   // Compute the contour here
-  constexpr auto contour_quantity{ "T" };
+  constexpr auto contour_quantity{ "Kn" };
   // auto contour = g.find_constant_T_contour(0.130);
   // auto contour = g.find_constant_Kn_contour(0.4197);
   auto contour = [&g, contour_quantity]()
@@ -28,7 +28,7 @@ int main()
                     if constexpr (contour_quantity == "T")
                       return g.find_constant_T_contour(0.130);
                     else if constexpr (contour_quantity == "Kn")
-                      return g.find_constant_T_contour(0.130);
+                      return g.find_constant_Kn_contour(0.4197);
                     else
                     {
                       abort();
