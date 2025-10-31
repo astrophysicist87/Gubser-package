@@ -3,6 +3,53 @@
 
 #include "gubser.h"
 
+//===========================================================
+// function prototypes
+void order( std::vector<std::vector<double>> & contour );
+
+//===========================================================
+// main routine
+int main()
+{
+  // Create a "Gubser" object using the following initial parameters
+  double q = 5./32.;
+  double T0 = 10.8;
+  double H0 = 0.325;
+  
+  // create the object
+  Gubser g(q, T0, H0);
+  
+  // Compute the contour here
+  constexpr auto contour_quantity{ "T" };
+  // auto contour = g.find_constant_T_contour(0.130);
+  // auto contour = g.find_constant_Kn_contour(0.4197);
+  auto contour = [&g, contour_quantity]()
+                 {
+                    if constexpr (contour_quantity == "T")
+                      return g.find_constant_T_contour(0.130);
+                    else if constexpr (contour_quantity == "Kn")
+                      return g.find_constant_T_contour(0.130);
+                    else
+                    {
+                      abort();
+                      return std::vector<std::vector<double>>{};
+                    }
+                 }();
+
+  // rearrange points to make plotting easier
+  order( contour );
+
+  std::cout << "\n\n\nContour:\n";
+  for (auto & point : contour)
+    std::cout << "  " << point[0] << "  " << point[1] << "\n";
+
+  return 0;
+}
+
+
+//==========================================================================
+// this function sorts the points in the contour in order to make it easier
+// to plot the contour in a visually appealing way
 void order( std::vector<std::vector<double>> & contour )
 {
   // find bottom left point (identify leftmost, then choose lowest)
@@ -53,34 +100,4 @@ void order( std::vector<std::vector<double>> & contour )
   std::move( copy.begin(), copy.end(), std::back_inserter( contour ) );
 
   return;
-}
-
-int main()
-{
-  Gubser g(5./32., 10.8, 0.325);
-
-  // std::cout << "Test: " << g.T(1.0, 0.0) << std::endl;
-  // for (double x = 0.0; x < 10.0; x += 0.1)
-  //   std::cout << x << "  "
-  //             << g.hypergeometric_2F1(3./2., 7./6., 5./2., -x) << std::endl;
-  //
-  // for (double x = 0.001; x < 0.01; x += 0.001)
-  //   std::cout << x << "  " << g.T(x, 0.0) << std::endl;
-
-  // g.find_roots();
-
-  // std::cout << "\n\n\nContour:\n";
-  // auto contour = g.find_constant_T_contour(0.130);
-  auto contour = g.find_constant_Kn_contour(0.4197);
-
-  // rearrange points to make plotting easier
-  order( contour );
-
-  for (auto & point : contour)
-    std::cout << "  " << point[0] << "  " << point[1] << "\n";
-
-  // for (double tau = 0.001; tau < 1.0; tau += 0.001)
-  //   std::cout << tau << "  " << g.Kn(tau, 20.0) << std::endl;
-
-  return 0;
 }
