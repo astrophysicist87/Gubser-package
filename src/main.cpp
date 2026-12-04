@@ -15,10 +15,10 @@ int main()
   double q = 5./32.;
   double T0 = 10.8;
   double H0 = 0.325;
-  
+
   // create the object
   Gubser g(q, T0, H0);
-  
+
   // Compute the contour here
   constexpr auto contour_quantity{ "Kn" };
   // auto contour = g.find_constant_T_contour(0.130);
@@ -39,9 +39,9 @@ int main()
   // rearrange points to make plotting easier
   order( contour );
 
-  std::cout << "\n\n\nContour:\n";
+  // std::cout << "\n\n\nContour:\n";
   for (auto & point : contour)
-    std::cout << "  " << point[0] << "  " << point[1] << "\n";
+    std::cout /*<< "  "*/ << point[0] << "  " << point[1] << "\n";
 
   return 0;
 }
