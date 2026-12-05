@@ -1,4 +1,4 @@
 build
 gubser
-*.dat
-*.out
+*.dat*
+*.out*

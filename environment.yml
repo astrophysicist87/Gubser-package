@@ -1,0 +1,17 @@
+name: gubser
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python
+  - numpy
+  - scipy
+  - h5py
+  - matplotlib
+  - pandas
+  - pip
+  - cmake
+  - make
+  - compilers
+  - libboost-devel
+  - gsl
